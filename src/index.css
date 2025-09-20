@@ -1,0 +1,64 @@
+@import url('https://fonts.googleapis.com/css2?family=Cairo:wght@300;400;500;600;700&display=swap');
+
+body {
+  font-family: 'Cairo', system-ui, sans-serif;
+  margin: 0;
+  padding: 0;
+}
+
+html, body, #root {
+  height: 100%;
+}
+
+/* تخصيصات للغة العربية */
+[dir="rtl"] .form-control, 
+[dir="rtl"] .form-select {
+  text-align: right;
+}
+
+[dir="rtl"] .dropdown-menu {
+  text-align: right;
+}
+
+/* تخصيص الألوان */
+:root {
+  --color-dark-brown: #4B2E2E;
+  --color-brown: #7B4F3F;
+  --color-light-brown: #A67B5B;
+  --color-beige: #D2B48C;
+  --color-cream: #F5F5DC;
+  --color-off-white: #FAF9F6;
+  --color-taupe: #8B7E74;
+  --color-sand: #E6D5B8;
+  --color-gold-accent: #C9A66B;
+  --bs-primary: var(--color-brown);
+  --bs-primary-rgb: 123, 79, 63;
+}
+
+.btn-primary {
+  background-color: var(--bs-primary);
+  border-color: var(--bs-primary);
+}
+
+.btn-primary:hover {
+  background-color: #5e362a;
+  border-color: #5e362a;
+}
+
+/* تحسينات للعربية */
+.text-right {
+  text-align: right;
+}
+
+/* تحسينات للتجاوب */
+@media (max-width: 576px) {
+  .card-body {
+    padding: 1.5rem !important;
+  }
+  
+  .btn-lg {
+    padding: 0.75rem 1rem;
+  }
+  
+  
+}
