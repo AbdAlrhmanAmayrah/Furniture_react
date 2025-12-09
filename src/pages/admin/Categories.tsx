@@ -1,6 +1,6 @@
 import React, { useEffect, useMemo, useState } from 'react'
 import { useAuth } from '../../context/AuthContext'
-import type { Category } from '../../api/categories'
+import type { Category, CreateCategoryRequest, UpdateCategoryRequest } from '../../api/categories'
 import { getCategories, createCategory, updateCategory, deleteCategory, toggleCategoryStatus } from '../../api/categories'
 
 export default function Categories() {
@@ -10,7 +10,11 @@ export default function Categories() {
   const [error, setError] = useState<string | null>(null)
   const [success, setSuccess] = useState<string | null>(null)
   const [editing, setEditing] = useState<Category | null>(null)
-  const [form, setForm] = useState({ name: '', description: '' })
+  const [form, setForm] = useState<CreateCategoryRequest>({ 
+    name: '', 
+    description: '', 
+    image: '' 
+  })
   const [showModal, setShowModal] = useState(false)
 
   const modalId = useMemo(() => 'catModal', [])
@@ -34,13 +38,17 @@ export default function Categories() {
 
   function openCreate() {
     setEditing(null)
-    setForm({ name: '', description: '' })
+    setForm({ name: '', description: '', image: '' })
     setShowModal(true)
   }
 
   function openEdit(cat: Category) {
     setEditing(cat)
-    setForm({ name: cat.name, description: cat.description || '' })
+    setForm({ 
+      name: cat.name, 
+      description: cat.description || '', 
+      image: cat.image || '' 
+    })
     setShowModal(true)
   }
 
@@ -60,6 +68,7 @@ export default function Categories() {
     }
 
     try {
+      setLoading(true)
       if (editing) {
         await updateCategory(token, editing.id, form)
         setSuccess('تم تحديث القسم بنجاح')
@@ -71,6 +80,8 @@ export default function Categories() {
       await load()
     } catch (e: any) {
       setError(e?.message || 'حدث خطأ أثناء حفظ القسم')
+    } finally {
+      setLoading(false)
     }
   }
 
@@ -91,14 +102,14 @@ export default function Categories() {
     }
   }
 
-  async function toggle(id: string) {
+  async function toggle(id: string, currentStatus: boolean) {
     if (!token) {
       setError('يجب تسجيل الدخول كمدير')
       return
     }
 
     try {
-      await toggleCategoryStatus(token, id)
+      await toggleCategoryStatus(token, id, !currentStatus)
       setSuccess('تم تغيير حالة القسم بنجاح')
       await load()
     } catch (e: any) {
@@ -153,6 +164,7 @@ export default function Categories() {
                 <th className="text-center">#</th>
                 <th>الاسم</th>
                 <th className="d-none d-md-table-cell">الوصف</th>
+                <th className="text-center">المنتجات</th>
                 <th className="text-center">الحالة</th>
                 <th className="text-center" style={{ width: 200 }}>الإجراءات</th>
               </tr>
@@ -160,7 +172,7 @@ export default function Categories() {
             <tbody>
               {loading ? (
                 <tr>
-                  <td colSpan={5} className="text-center py-5">
+                  <td colSpan={6} className="text-center py-5">
                     <div className="d-flex justify-content-center">
                       <div className="spinner-border text-primary" role="status">
                         <span className="visually-hidden">جاري التحميل...</span>
@@ -189,6 +201,11 @@ export default function Categories() {
                       {category.description || 'لا يوجد وصف'}
                     </td>
                     <td className="text-center">
+                      <span className="badge bg-info px-3 py-2 rounded-pill">
+                        {category.productsCount || 0}
+                      </span>
+                    </td>
+                    <td className="text-center">
                       <span className={`badge ${category.isActive ? 'bg-success' : 'bg-secondary'} px-3 py-2 rounded-pill`}>
                         {category.isActive ? 'مفعل' : 'موقوف'}
                       </span>
@@ -205,7 +222,7 @@ export default function Categories() {
                         </button>
                         <button 
                           className="btn btn-sm btn-outline-secondary"
-                          onClick={() => toggle(category.id)}
+                          onClick={() => toggle(category.id, category.isActive)}
                           title={category.isActive ? 'تعطيل' : 'تفعيل'}
                         >
                           <i className={`bi ${category.isActive ? 'bi-toggle-on' : 'bi-toggle-off'}`}></i>
@@ -223,7 +240,7 @@ export default function Categories() {
                 ))
               ) : (
                 <tr>
-                  <td colSpan={5} className="text-center py-5 text-muted">
+                  <td colSpan={6} className="text-center py-5 text-muted">
                     <div className="d-flex flex-column align-items-center">
                       <i className="bi bi-folder-x text-4xl mb-3"></i>
                       <p className="mb-0">لا توجد أقسام</p>
@@ -279,6 +296,16 @@ export default function Categories() {
                       value={form.description}
                       onChange={(e) => setForm({ ...form, description: e.target.value })}
                       placeholder="وصف القسم (اختياري)"
+                    />
+                  </div>
+                  <div className="mb-3">
+                    <label className="form-label fw-medium">رابط الصورة</label>
+                    <input 
+                      type="url" 
+                      className="form-control"
+                      value={form.image}
+                      onChange={(e) => setForm({ ...form, image: e.target.value })}
+                      placeholder="https://example.com/image.jpg"
                     />
                   </div>
                 </div>

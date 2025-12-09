@@ -1,6 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import { useAuth } from '../../context/AuthContext';
-import { getProducts, createProduct, updateProduct, deleteProduct,  type Product } from '../../api/product';
+import { getProducts, createProduct, updateProduct, deleteProduct, type Product } from '../../api/product';
 import { getCategories, type Category } from '../../api/categories';
 import { getBrands, type Brand } from '../../api/brands';
 
@@ -106,7 +106,7 @@ export default function ProductsManagementPage() {
       price: product.price,
       discount: product.discount || 0,
       quantity: product.quantity,
-      categoryId: product.categoryId,
+      categoryId: product.categoryId.toString(), // تحويل إلى string
       rate: product.rate || 0,
       brandId: product.brandId || '',
       mainImage: null
@@ -132,7 +132,7 @@ export default function ProductsManagementPage() {
   const filteredProducts = products.filter(product => {
     const matchesSearch = product.name.toLowerCase().includes(searchTerm.toLowerCase()) ||
                          product.description.toLowerCase().includes(searchTerm.toLowerCase());
-    const matchesCategory = !selectedCategory || product.categoryId === selectedCategory;
+    const matchesCategory = !selectedCategory || product.categoryId.toString() === selectedCategory;
     return matchesSearch && matchesCategory;
   });
 
@@ -233,7 +233,7 @@ export default function ProductsManagementPage() {
             >
               <option value="">جميع الأقسام</option>
               {categories.map((category) => (
-                <option key={category.id} value={category.id}>
+                <option key={category.id} value={category.id.toString()}>
                   {category.name}
                 </option>
               ))}
@@ -286,7 +286,7 @@ export default function ProductsManagementPage() {
                 <div className="flex justify-between text-sm">
                   <span className="text-taupe">القسم:</span>
                   <span className="font-medium text-darkBrown">
-                    {categories.find(c => c.id === product.categoryId)?.name}
+                    {categories.find(c => c.id === product.categoryId)?.name || 'غير محدد'}
                   </span>
                 </div>
                 <div className="flex justify-between text-sm">
@@ -439,7 +439,7 @@ export default function ProductsManagementPage() {
                   >
                     <option value="">اختر القسم</option>
                     {categories.map((category) => (
-                      <option key={category.id} value={category.id}>
+                      <option key={category.id} value={category.id.toString()}>
                         {category.name}
                       </option>
                     ))}
@@ -519,7 +519,7 @@ export default function ProductsManagementPage() {
                   >
                     <option value="">اختر الماركة</option>
                     {brands.map((brand) => (
-                      <option key={brand.id} value={brand.id}>
+                      <option key={brand.id} value={brand.id.toString()}>
                         {brand.name}
                       </option>
                     ))}
